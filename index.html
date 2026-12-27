@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123c35"><meta name="description" content="每日商务英语句子学习与复习">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<title>商务英语每日练</title>
+<style>
+:root{--green:#123c35;--mint:#e8f2ed;--paper:#f6f8f6;--ink:#172520;--muted:#687871;--line:#dce5df;--orange:#e9a23b}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans SC",sans-serif;padding-bottom:84px}
+header{background:var(--green);color:white;padding:24px 18px 22px;border-radius:0 0 22px 22px}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-size:13px;opacity:.85;letter-spacing:.5px}.date{font-size:12px;opacity:.8}
+h1{font-size:25px;margin:14px 0 5px}.sub{font-size:13px;opacity:.82}
+main{max-width:680px;margin:auto;padding:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:-2px}
+.stat{background:white;border:1px solid var(--line);border-radius:14px;padding:12px}.num{font-size:22px;font-weight:750;color:var(--green)}.small{font-size:11px;color:var(--muted)}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:22px 2px 10px}.sectionhead h2{font-size:17px;margin:0}.pill{font-size:11px;background:var(--mint);color:var(--green);padding:5px 9px;border-radius:30px}
+.card{background:white;border:1px solid var(--line);border-radius:17px;padding:15px;margin:10px 0;box-shadow:0 2px 8px #17382a08}
+.meta{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px}
+.en{font-size:18px;font-weight:700;line-height:1.45;margin:13px 0 8px}.zh{font-size:14px;color:#44534c;line-height:1.55}.usage{font-size:12px;color:var(--muted);margin-top:9px;padding-top:9px;border-top:1px solid #edf1ee}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}
+button{border:0;border-radius:10px;padding:10px 12px;font-size:12px;font-weight:650;cursor:pointer}
+.primary{background:var(--green);color:white}.soft{background:var(--mint);color:var(--green)}.plain{background:#f1f3f1;color:#48564f}.warn{background:#fff2dc;color:#81520d}
+nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;border-top:1px solid var(--line);display:flex;justify-content:center;gap:5px;padding:8px 6px calc(8px + env(safe-area-inset-bottom));backdrop-filter:blur(12px);z-index:3}
+nav button{background:transparent;color:var(--muted);flex:1;max-width:140px;padding:9px 3px}nav button.active{background:var(--mint);color:var(--green)}
+.panel{display:none}.panel.active{display:block}
+.progress{height:7px;background:#e9efeb;border-radius:9px;overflow:hidden;margin:10px 0}.bar{height:100%;background:#39856b;width:0}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;font-size:14px;margin:6px 0 12px}
+.row{display:flex;gap:8px}.row>*{flex:1}.empty{text-align:center;color:var(--muted);padding:28px 10px}
+.note{font-size:12px;color:var(--muted);line-height:1.6}
+.toast{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#172520;color:white;padding:10px 16px;border-radius:20px;font-size:12px;display:none;z-index:5}
+</style></head>
+<body>
+<header><div class="top"><div class="brand">PAKISTAN BUSINESS ENGLISH</div><div class="date" id="today"></div></div>
+<h1>商务英语每日练</h1><div class="sub">每天 5 句 · 反复记忆 · 随时复习</div></header>
+<main>
+<div class="stats">
+ <div class="stat"><div class="num" id="learned">0</div><div class="small">累计已掌握</div></div>
+ <div class="stat"><div class="num" id="streak">0</div><div class="small">连续学习天数</div></div>
+ <div class="stat"><div class="num" id="due">0</div><div class="small">今日待复习</div></div>
+</div>
+<section class="panel active" id="home">
+ <div class="sectionhead"><h2>今天的新句子</h2><span class="pill" id="daylabel">DAY 1</span></div>
+ <div class="progress"><div class="bar" id="dailybar"></div></div><div class="small" id="dailyprogress">今天还没开始</div>
+ <div id="daily"></div>
+ <div class="sectionhead"><h2>今日复习</h2><span class="pill">间隔记忆</span></div><div id="reviewhome"></div>
+</section>
+<section class="panel" id="review"><div class="sectionhead"><h2>复习中心</h2><span class="pill">到期优先</span></div>
+ <p class="note">标记为“还不熟”的句子会更快回来；掌握的句子会逐步拉长复习间隔。</p><div id="reviewlist"></div></section>
+<section class="panel" id="library"><div class="sectionhead"><h2>我的句库</h2><span class="pill" id="libcount">0 句</span></div>
+ <input id="search" placeholder="搜索英文、中文或分类…" oninput="renderLibrary()"><select id="category" onchange="renderLibrary()"><option value="">全部分类</option></select><div id="librarylist"></div></section>
+<section class="panel" id="data"><div class="sectionhead"><h2>学习记录与备份</h2></div>
+ <div class="card"><b>学习历史</b><div id="history" class="note" style="margin-top:8px"></div></div>
+ <div class="card"><b>备份与恢复</b><p class="note">学习记录保存在当前手机浏览器中。建议每周导出一次备份；清除浏览器数据或更换手机前，请先导出。</p>
+ <div class="actions"><button class="primary" onclick="exportData()">导出备份 JSON</button><button class="soft" onclick="exportCSV()">导出句库 CSV</button><button class="plain" onclick="document.getElementById('importfile').click()">恢复备份</button><input id="importfile" type="file" accept=".json,application/json" style="display:none" onchange="importData(event)"></div></div>
+ <div class="card"><b>学习设置</b><label class="note">每日新句数量</label><select id="dailycount" onchange="saveCount()"><option>3</option><option selected>5</option><option>8</option><option>10</option></select><p class="note">每日句子按日期自动轮换；历史学习状态会保留，不会因切换日期而丢失。</p></div>
+</section>
+</main>
+<nav><button class="active" data-tab="home" onclick="tab('home',this)">🏠 今日</button><button data-tab="review" onclick="tab('review',this)">🔁 复习</button><button data-tab="library" onclick="tab('library',this)">📚 句库</button><button data-tab="data" onclick="tab('data',this)">📈 我的</button></nav>
+<div class="toast" id="toast"></div>
+<script>
+const BANK = [
+["渠道合作","We are looking for reliable channel partners in Pakistan.","我们正在巴基斯坦寻找可靠的渠道合作伙伴。","介绍渠道合作目标。"],
+["渠道合作","We value long-term cooperation more than short-term sales.","相比短期销售，我们更看重长期合作。","表达长期合作理念。"],
+["渠道合作","How can we grow the business together?","我们怎样才能共同把业务做大？","与总代或分销商讨论增长计划。"],
+["渠道合作","What support do you need from our side?","你们需要我们提供哪些支持？","了解伙伴需求。"],
+["渠道合作","Let's agree on clear targets for this quarter.","我们来明确一下本季度的目标。","制定季度目标。"],
+["总代管理","We need to review the performance of our distribution channel.","我们需要评估分销渠道的表现。","渠道经营评估。"],
+["总代管理","Please share your sales plan for the next quarter.","请分享一下你们下季度的销售计划。","要求伙伴提交销售计划。"],
+["总代管理","How many people are dedicated to our business?","有多少人员专门负责我们的业务？","了解伙伴投入。"],
+["总代管理","We expect stronger support for project development.","我们希望你们在项目拓展方面给予更有力的支持。","讨论项目支持。"],
+["总代管理","Let's review the progress every month.","我们每个月复盘一次进展。","建立月度例会机制。"],
+["客户拜访","Thank you for taking the time to meet with us.","感谢您抽时间与我们见面。","客户拜访开场。"],
+["客户拜访","It's a pleasure to meet you in person.","很高兴今天能与您当面见面。","首次见面。"],
+["客户拜访","Could you tell me more about your current challenges?","您能多介绍一下目前面临的挑战吗？","挖掘客户需求。"],
+["客户拜访","I'd like to understand your business priorities.","我想了解一下贵公司的业务重点。","了解客户关注点。"],
+["客户拜访","May I introduce our solution briefly?","我可以简单介绍一下我们的解决方案吗？","引出产品介绍。"],
+["商务谈判","Let's focus on a solution that works for both sides.","我们聚焦于一个对双方都可行的解决方案吧。","协商分歧。"],
+["商务谈判","Is there any flexibility on the pricing?","价格方面还有商量的空间吗？","价格谈判。"],
+["商务谈判","We need to make sure the terms are clear.","我们需要确保条款清晰明确。","确认商务条款。"],
+["商务谈判","Could you give us your best offer?","您能给我们一个最优惠的报价吗？","询价。"],
+["商务谈判","Let's put the agreement in writing.","我们把协议落实成书面文件吧。","确认合作约定。"],
+["会议沟通","Shall we get started?","我们可以开始了吗？","会议开场。"],
+["会议沟通","Let me briefly summarize the key points.","我简单总结一下几个关键点。","总结会议。"],
+["会议沟通","Could you walk us through the details?","您能带我们详细过一遍吗？","请对方解释。"],
+["会议沟通","I want to make sure we're on the same page.","我想确认一下我们双方理解一致。","确认共识。"],
+["会议沟通","Who will take the lead on this action item?","这项工作由谁牵头负责？","明确责任人。"],
+["项目跟进","What's the current status of the project?","项目目前进展如何？","跟进项目。"],
+["项目跟进","Are there any risks that we should be aware of?","有没有我们需要提前了解的风险？","识别风险。"],
+["项目跟进","When do you expect to make a decision?","您预计什么时候做决定？","了解决策时间。"],
+["项目跟进","Please keep me updated on any changes.","如有任何变化，请及时告诉我。","保持信息同步。"],
+["项目跟进","Let's define the next steps and timeline.","我们明确一下下一步工作和时间计划。","推动项目落地。"],
+["日常社交","How has your week been so far?","这周过得怎么样？","日常寒暄。"],
+["日常社交","I hope you and your family are doing well.","希望您和家人一切都好。","礼貌问候。"],
+["日常社交","Thank you for your warm hospitality.","感谢你们的热情款待。","拜访或聚餐后致谢。"],
+["日常社交","I really appreciate your support.","我非常感谢您的支持。","表达感谢。"],
+["日常社交","Let's keep in touch.","我们保持联系。","结束交流。"],
+["工作表达","I'll check with my team and get back to you.","我和团队确认后再回复您。","暂时不能确定时使用。"],
+["工作表达","Could you please give me a little more time?","能否再给我一点时间？","争取处理时间。"],
+["工作表达","I understand your concern.","我理解您的顾虑。","回应异议。"],
+["工作表达","Let me make that point clearer.","我把这一点再解释清楚一些。","澄清表达。"],
+["工作表达","That's a very good point.","这个观点非常好。","积极回应。"],
+["ICT技术交流","What is the expected network capacity?","预期的网络容量是多少？","网络需求沟通。"],
+["ICT技术交流","Do you already have an existing solution in place?","你们目前已经部署了现有解决方案吗？","了解现网情况。"],
+["ICT技术交流","We can arrange a technical session with our experts.","我们可以安排专家进行一次技术交流。","组织技术沙龙。"],
+["ICT技术交流","Let's validate the technical requirements first.","我们先确认技术需求。","项目技术澄清。"],
+["ICT技术交流","The solution needs to be scalable and secure.","该解决方案需要具备可扩展性和安全性。","介绍方案特点。"],
+["出差与安排","What time would be convenient for you?","什么时间对您比较方便？","预约会面。"],
+["出差与安排","Could you share the location with me?","您能把位置发给我吗？","索要地址。"],
+["出差与安排","I'm on my way. I'll be there shortly.","我正在路上，很快就到。","告知行程。"],
+["出差与安排","Would you mind arranging a car for us?","您方便帮我们安排一辆车吗？","出行安排。"],
+["出差与安排","Thank you for arranging everything.","感谢您安排好这一切。","出差致谢。"]
+];
+const KEY='pbe_v1';
+let state=JSON.parse(localStorage.getItem(KEY)||'{"items":{},"days":{},"count":5}');
+const today=new Date(); const dateKey=d=>{let x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const todayKey=dateKey(today);
+function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',1800)}
+function idOf(i){return 's'+i}
+function dueDate(item){return item.due||''}
+function dailyIndices(){let start=new Date(2026,0,1),n=Math.floor((new Date(todayKey)-start)/86400000);let count=Number(state.count||5),startAt=((n*count)%BANK.length);return Array.from({length:count},(_,j)=>(startAt+j)%BANK.length)}
+function item(i){return state.items[idOf(i)]||{status:'new',level:0,fav:false,seen:0}}
+function mark(i,status){let x=item(i);x.status=status;x.seen=(x.seen||0)+1;x.level=status==='known'?Math.min(5,(x.level||0)+1):0;let gaps=[1,3,7,14,30,60];x.due=dateKey(new Date(today.getFullYear(),today.getMonth(),today.getDate()+(status==='known'?gaps[x.level]:1)));x.last=todayKey;state.items[idOf(i)]=x;state.days[todayKey]=state.days[todayKey]||[];if(!state.days[todayKey].includes(i))state.days[todayKey].push(i);save();render();}
+function card(i,mode='daily'){let s=BANK[i],x=item(i);return `<article class="card"><div class="meta"><span>${s[0]} · 第 ${i+1} 句</span><span>${x.status==='known'?'✓ 已掌握':x.status==='practice'?'↻ 待加强':x.fav?'★ 已收藏':'新句子'}</span></div><div class="en">${s[1]}</div><div class="zh">${s[2]}</div><div class="usage">💡 ${s[3]}</div><div class="actions"><button class="soft" onclick="speak(${i})">🔊 听发音</button><button class="plain" onclick="flip(${i},this)">隐藏中文</button><button class="plain" onclick="favorite(${i})">${x.fav?'★ 已收藏':'☆ 收藏'}</button><button class="primary" onclick="mark(${i},'known')">已掌握</button><button class="warn" onclick="mark(${i},'practice')">还不熟</button></div></article>`}
+function flip(i,b){let z=b.closest('.card').querySelector('.zh');z.style.display=z.style.display==='none'?'block':'none';b.textContent=z.style.display==='none'?'显示中文':'隐藏中文'}
+function speak(i){let u=new SpeechSynthesisUtterance(BANK[i][1]);u.lang='en-US';u.rate=.82;speechSynthesis.cancel();speechSynthesis.speak(u)}
+function favorite(i){let x=item(i);x.fav=!x.fav;state.items[idOf(i)]=x;save();render();toast(x.fav?'已加入收藏':'已取消收藏')}
+function dueList(){return BANK.map((s,i)=>({i,x:item(i)})).filter(o=>o.x.status!=='new'&&o.x.due<=todayKey)}
+function render(){document.getElementById('today').textContent=today.toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'});let known=Object.values(state.items).filter(x=>x.status==='known').length;document.getElementById('learned').textContent=known;document.getElementById('due').textContent=dueList().length;
+let dates=Object.keys(state.days).sort();let streak=0,d=new Date(today);for(let j=0;j<400;j++){if(state.days[dateKey(d)]){streak++;d.setDate(d.getDate()-1)}else if(j===0){d.setDate(d.getDate()-1)}else break;}document.getElementById('streak').textContent=streak;
+let inds=dailyIndices(),done=inds.filter(i=>state.days[todayKey]?.includes(i)).length;document.getElementById('daylabel').textContent='DAY '+(Math.floor((today-new Date(2026,0,1))/86400000)+1);document.getElementById('dailyprogress').textContent=`今日完成 ${done}/${inds.length} 句`;document.getElementById('dailybar').style.width=(done/inds.length*100)+'%';document.getElementById('daily').innerHTML=inds.map(i=>card(i)).join('');
+let due=dueList();document.getElementById('reviewhome').innerHTML=due.length?due.slice(0,2).map(o=>card(o.i,'review')).join(''):`<div class="card empty">今天没有到期复习的句子。继续学习新句子吧！</div>`;
+document.getElementById('reviewlist').innerHTML=due.length?due.map(o=>card(o.i,'review')).join(''):`<div class="card empty">暂无待复习句子。已掌握的句子会按间隔自动安排复习。</div>`;
+renderLibrary();document.getElementById('history').innerHTML=dates.length?dates.reverse().slice(0,14).map(d=>`${d}：完成 ${state.days[d].length} 句`).join('<br>'):'还没有学习记录。';document.getElementById('dailycount').value=state.count||5;
+}
+function renderLibrary(){let q=(document.getElementById('search')?.value||'').toLowerCase(),cat=document.getElementById('category')?.value||'';let cats=[...new Set(BANK.map(x=>x[0]))];let sel=document.getElementById('category');if(sel.options.length===1)cats.forEach(c=>sel.add(new Option(c,c)));let arr=BANK.map((s,i)=>({s,i,x:item(i)})).filter(o=>(!q||(o.s.join(' ').toLowerCase().includes(q)))&&(!cat||o.s[0]===cat));document.getElementById('libcount').textContent=arr.length+' 句';document.getElementById('librarylist').innerHTML=arr.map(o=>card(o.i,'library')).join('')}
+function saveCount(){state.count=Number(document.getElementById('dailycount').value);save();render();toast('每日句数已更新')}
+function tab(id,b){document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');if(id==='review')document.getElementById('reviewlist').scrollIntoView({block:'start',behavior:'smooth'})}
+function exportData(){download('business-english-backup-'+todayKey+'.json',JSON.stringify(state,null,2),'application/json')}
+function exportCSV(){let rows=[['分类','英文','中文','场景','状态','收藏'],...BANK.map((s,i)=>[...s,item(i).status,item(i).fav?'是':'否'])];download('business-english-sentences.csv','\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n'),'text/csv')}
+function download(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.items||!x.days)throw 0;state=x;save();render();toast('备份恢复成功')}catch{toast('文件格式不正确')}};r.readAsText(f)}
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script></body></html>
